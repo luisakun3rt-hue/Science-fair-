@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zahnpasta-Quiz · MyScience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f2faf6;
+  --surface:#ffffff;
+  --teal:#1a9276;
+  --teal-mid:#27b090;
+  --teal-lt:#d0f0e8;
+  --teal-xl:#eafaf5;
+  --coral:#e8614a;
+  --amber:#f0a500;
+  --border:#c8e8dc;
+  --text:#0f1c18;
+  --muted:#6b8a80;
+  --rad:20px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 600px 400px at 110% -10%,#b8eedd 0%,transparent 70%),
+    radial-gradient(ellipse 400px 300px at -10% 90%,#fde8b0 0%,transparent 70%);
+  min-height:100vh;
+  font-family:'Instrument Sans',sans-serif;
+  color:var(--text);
+  display:flex;flex-direction:column;align-items:center;
+  padding:28px 16px 60px;
+}
+.deco{position:fixed;font-size:6rem;opacity:0.05;pointer-events:none;z-index:0;user-select:none}
+.deco.a{top:-20px;left:-10px;transform:rotate(-20deg)}
+.deco.b{bottom:40px;right:-20px;transform:rotate(15deg);font-size:8rem}
+.wrap{width:100%;max-width:540px;position:relative;z-index:1}
+header{text-align:center;padding:12px 0 36px}
+.school-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--teal-lt);color:var(--teal);
+  font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  border-radius:100px;padding:6px 16px;margin-bottom:20px;
+}
+header h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(2rem,5.5vw,3rem);font-weight:900;line-height:1.1;
+  color:var(--text);margin-bottom:10px;
+}
+header h1 em{font-style:italic;color:var(--teal)}
+header p{color:var(--muted);font-size:0.88rem}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.prog-label{font-size:0.78rem;color:var(--muted);font-weight:500}
+.prog-pct{font-size:0.78rem;color:var(--teal);font-weight:600}
+.prog-track{height:6px;background:var(--teal-lt);border-radius:100px;overflow:hidden;margin-bottom:24px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal-mid),#4ecfb0);border-radius:100px;transition:width 0.55s cubic-bezier(.65,0,.35,1)}
+.card{
+  background:var(--surface);border-radius:var(--rad);
+  border:1.5px solid var(--border);padding:36px 30px 30px;
+  animation:up 0.38s cubic-bezier(.65,0,.35,1) both;
+}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.step-dots{display:flex;gap:6px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal-lt);transition:background 0.3s}
+.dot.done{background:var(--teal-mid)}
+.dot.active{background:var(--teal);box-shadow:0 0 0 3px var(--teal-lt)}
+.q-num{font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.q-text{
+  font-family:'Fraunces',serif;
+  font-size:clamp(1.1rem,2.8vw,1.35rem);font-weight:700;line-height:1.45;
+  color:var(--text);margin-bottom:28px;
+}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;align-items:center;gap:14px;
+  border:1.5px solid var(--border);border-radius:14px;
+  padding:14px 16px;cursor:pointer;background:#fff;
+  font-family:'Instrument Sans',sans-serif;font-size:0.92rem;color:var(--text);
+  text-align:left;width:100%;
+  transition:border-color 0.18s,background 0.18s,transform 0.18s;
+  position:relative;overflow:hidden;
+}
+.option:hover{border-color:var(--teal-mid);background:var(--teal-xl);transform:translateX(4px)}
+.option.sel{border-color:var(--teal);background:var(--teal-xl)}
+.option.sel .opt-check{opacity:1;transform:scale(1)}
+.opt-icon{font-size:1.3rem;flex-shrink:0;width:32px;text-align:center}
+.opt-label{flex:1;line-height:1.4}
+.opt-check{
+  width:20px;height:20px;border-radius:50%;background:var(--teal);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(0.5);transition:opacity 0.2s,transform 0.2s;
+}
+.opt-check::after{content:'';width:5px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(40deg) translateY(-1px)}
+.next-btn{
+  margin-top:24px;width:100%;background:var(--teal);color:#fff;
+  border:none;border-radius:14px;padding:16px;
+  font-family:'Instrument Sans',sans-serif;font-size:0.97rem;font-weight:600;
+  cursor:pointer;letter-spacing:0.01em;
+  transition:background 0.2s,transform 0.15s,opacity 0.3s;
+  opacity:0;pointer-events:none;
+}
+.next-btn.on{opacity:1;pointer-events:all;animation:pop 0.3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0.96)}to{transform:scale(1)}}
+.next-btn:hover{background:var(--teal-mid);transform:translateY(-2px)}
+.result{
+  background:var(--surface);border-radius:var(--rad);
+  border:1.5px solid var(--border);padding:40px 30px 36px;
+  animation:up 0.45s cubic-bezier(.65,0,.35,1);
+}
+.res-top{text-align:center;margin-bottom:28px}
+.res-label{
+  display:inline-block;font-size:0.7rem;font-weight:600;
+  letter-spacing:0.12em;text-transform:uppercase;
+  border-radius:100px;padding:5px 16px;margin-bottom:16px;
+}
+.lbl-green{background:#dcf5e7;color:#1a6e3a}
+.lbl-blue{background:#dceeff;color:#1a4e8e}
+.lbl-amber{background:#fef0d0;color:#8e5a00}
+.res-emoji{font-size:4rem;margin-bottom:10px}
+.res-title{
+  font-family:'Fraunces',serif;
+  font-size:clamp(1.7rem,4vw,2.2rem);font-weight:900;
+  color:var(--text);line-height:1.15;margin-bottom:8px;
+}
+.res-sub{font-size:0.9rem;color:var(--muted);font-family:'Fraunces',serif;font-style:italic;margin-bottom:14px}
+.stufe-pill{display:inline-block;background:var(--teal-lt);color:var(--teal);font-size:0.78rem;font-weight:600;border-radius:100px;padding:4px 14px}
+.res-divider{border:none;border-top:1.5px solid var(--teal-lt);margin:24px 0}
+.det-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.det-ico-bg{width:8px;height:8px;border-radius:50%;background:var(--teal-mid);flex-shrink:0;margin-top:8px;font-size:0}
+.det-body strong{display:block;font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--teal);margin-bottom:3px}
+.det-body span{font-size:0.88rem;color:#3a4e48;line-height:1.55}
+.warn-box{background:#fffbee;border-left:4px solid var(--amber);border-radius:12px;padding:14px 16px;font-size:0.86rem;color:#5c4200;line-height:1.6;margin-top:22px}
+.warn-box strong{color:#8e5a00}
+.credit{margin-top:20px;text-align:center;font-size:0.75rem;color:#b0c8bf;font-style:italic}
+.restart-btn{
+  margin-top:24px;width:100%;background:transparent;color:var(--teal);
+  border:1.5px solid var(--border);border-radius:14px;padding:14px;
+  font-family:'Instrument Sans',sans-serif;font-size:0.92rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;
+}
+.restart-btn:hover{background:var(--teal-xl);border-color:var(--teal)}
+footer{margin-top:36px;text-align:center;font-size:0.75rem;color:#aac4ba;line-height:1.7}
+@media(max-width:420px){.card,.result{padding:26px 18px 22px}body{padding:16px 12px 48px}}
+</style>
+</head>
+<body>
+<span class="deco a">🦷</span>
+<span class="deco b">🦷</span>
+<div class="wrap">
+  <header>
+    <div class="school-pill">🏫 Gymnasium Ottobrunn · MyScience 2025/26</div>
+    <h1>Welche Zahnpasta<br>passt zu <em>dir?</em></h1>
+    <p>Ein kurzes Quiz aus unserem Schulprojekt</p>
+  </header>
+  <div class="prog-row">
+    <span class="prog-label" id="sLbl">Frage 1 von 7</span>
+    <span class="prog-pct" id="pLbl">0 %</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+  <div id="area"></div>
+  <footer>
+    Basierend auf einem Schulexperiment mit 3D-gedruckten Modellzähnen.<br>
+    Kein Ersatz für zahnärztliche Beratung. · Kunert · Schneider · Marx
+  </footer>
+</div>
+<script>
+const Qs=[
+  {text:"In welcher Jahrgangsstufe bist du?",ico:"🎒",opts:[
+    {lbl:"Unterstufe (Klasse 5–7)",ico:"🌱",v:{r:0,w:0,o:1},tag:"US"},
+    {lbl:"Mittelstufe (Klasse 8–10)",ico:"📚",v:{r:0,w:0,o:0},tag:"MS"},
+    {lbl:"Oberstufe (Klasse 11–13)",ico:"🎓",v:{r:0,w:0,o:0},tag:"OS"},
+  ]},
+  {text:"Trinkst du regelmäßig Kaffee oder schwarzen Tee?",ico:"☕",opts:[
+    {lbl:"Ja, täglich mehrere Tassen",ico:"☕",v:{r:0,w:2,o:0}},
+    {lbl:"Ab und zu, 1–2 Mal pro Woche",ico:"🍵",v:{r:0,w:1,o:1}},
+    {lbl:"Nein, selten oder gar nicht",ico:"💧",v:{r:0,w:0,o:2}},
+  ]},
+  {text:"Rauchst du oder bist du Zigarettenrauch ausgesetzt?",ico:"🚬",opts:[
+    {lbl:"Ja, regelmäßig",ico:"🚬",v:{r:3,w:0,o:0}},
+    {lbl:"Gelegentlich",ico:"💨",v:{r:2,w:1,o:0}},
+    {lbl:"Nein",ico:"✅",v:{r:0,w:1,o:2}},
+  ]},
+  {text:"Wie empfindlich sind deine Zähne?",ico:"🌡️",opts:[
+    {lbl:"Sehr empfindlich – bei Kälte oder Säure",ico:"😬",v:{r:0,w:0,o:3}},
+    {lbl:"Leicht empfindlich",ico:"😐",v:{r:0,w:2,o:1}},
+    {lbl:"Kaum empfindlich",ico:"😄",v:{r:1,w:2,o:0}},
+  ]},
+  {text:"Wie wichtig ist dir ein strahlendes Lächeln?",ico:"✨",opts:[
+    {lbl:"Sehr wichtig – ich möchte weiße Zähne",ico:"✨",v:{r:1,w:2,o:0}},
+    {lbl:"Etwas wichtig – sauber reicht mir",ico:"😊",v:{r:0,w:1,o:1}},
+    {lbl:"Nicht so wichtig – Schutz geht vor",ico:"🛡️",v:{r:0,w:0,o:3}},
+  ]},
+  {text:"Hattest du schon mal Karies oder Zahnschmelzprobleme?",ico:"🦷",opts:[
+    {lbl:"Ja, öfter",ico:"😟",v:{r:0,w:0,o:3}},
+    {lbl:"Selten",ico:"🙂",v:{r:0,w:1,o:1}},
+    {lbl:"Nie",ico:"💪",v:{r:1,w:1,o:0}},
+  ]},
+  {text:"Wie oft putzt du deine Zähne?",ico:"🪥",opts:[
+    {lbl:"Zweimal täglich oder öfter",ico:"🪥",v:{r:0,w:2,o:1}},
+    {lbl:"Einmal täglich",ico:"😅",v:{r:1,w:1,o:1}},
+    {lbl:"Unregelmäßig",ico:"😬",v:{r:0,w:0,o:2}},
+  ]},
+];
+const SH={
+  US:{o:"In deinem Alter: einfach regelmäßig und gründlich putzen – mehr braucht es nicht. Auf spezielle Whitening- oder Raucherpasten lieber verzichten.",
+      w:"In deinem Alter: einfach regelmäßig und gründlich putzen – mehr braucht es nicht. Auf spezielle Whitening- oder Raucherpasten lieber verzichten.",
+      r:"In deinem Alter: einfach regelmäßig und gründlich putzen – mehr braucht es nicht. Auf spezielle Whitening- oder Raucherpasten lieber verzichten."},
+  MS:{o:"Solide Wahl für Klasse 8–10 – Fluorid schützt.",
+      w:"Für Klasse 8–10 ok – nicht zu häufig verwenden.",
+      r:"Für Klasse 8–10 nur gelegentlich – Zahnarzt fragen."},
+  OS:{o:"Auch in der Oberstufe der sichere Klassiker.",
+      w:"Für Klasse 11–13 gut, besonders wenn Kaffee dazugehört.",
+      r:"Für Klasse 11–13 ok – aber nicht täglich nutzen."},
+};
+const RES={
+  o:{lbl:"lbl-green",badge:"Schutz & Pflege",emoji:"🛡️",title:"Original-Zahnpasta",
+     sub:"Die richtige Wahl für gesunde Zähne.",
+     dets:[
+       {ico:"",label:"Wirkstoff",txt:"Fluorid – schützt vor Karies."},
+       {ico:"",label:"Abrasivität",txt:"Niedrig – sehr schonend."},
+       {ico:"",label:"Für wen?",txt:"Alle ohne starke Verfärbungen."},
+     ],
+     warn:"Tipp: Entfernt kaum Verfärbungen – das ist aber ok! Regelmäßig und gründlich putzen reicht völlig aus."},
+  w:{lbl:"lbl-blue",badge:"Aufhellen & Pflegen",emoji:"✨",title:"Whitening-Zahnpasta",
+     sub:"Aufhellen und schonen – eine gute Balance.",
+     dets:[
+       {ico:"",label:"Wirkprinzip",txt:"Milde Schleifkörper, löst Verfärbungen."},
+       {ico:"",label:"Abrasivität",txt:"Mittel – für regelmäßige Nutzung ok."},
+       {ico:"",label:"Für wen?",txt:"Kaffee- und Teetrinker."},
+     ],
+     warn:"Tipp: Wirkt gut bei leichten Verfärbungen. Für starke Nikotinflecken reicht sie alleine nicht aus."},
+  r:{lbl:"lbl-amber",badge:"Intensive Reinigung",emoji:"💪",title:"Raucher-Zahnpasta",
+     sub:"Stärkste Reinigungskraft – mit Bedacht nutzen.",
+     dets:[
+       {ico:"",label:"Wirkprinzip",txt:"Starke Schleifkörper, löst hartnäckige Beläge."},
+       {ico:"",label:"Abrasivität",txt:"Hoch – nicht täglich verwenden."},
+       {ico:"",label:"Für wen?",txt:"Starke Nikotin- oder Kaffeeflecken."},
+     ],
+     warn:"Tipp: Nur gelegentlich nutzen – belastet den Zahnschmelz. Am besten mit einer schonenden Paste kombinieren."},
+};
+let cur=0,sc={r:0,w:0,o:0},stufe="MS",sel=null;
+const T=Qs.length;
+function dots(){return Array.from({length:T},(_,i)=>`<div class="dot${i<cur?' done':i===cur?' active':''}"></div>`).join('')}
+function upProg(){
+  const p=Math.round((cur/T)*100);
+  document.getElementById('pFill').style.width=p+'%';
+  document.getElementById('pLbl').textContent=p+' %';
+  document.getElementById('sLbl').textContent=cur<T?`Frage ${cur+1} von ${T}`:'Fertig!';
+}
+function render(){
+  upProg();
+  if(cur>=T){showRes();return;}
+  const q=Qs[cur];
+  document.getElementById('area').innerHTML=`
+    <div class="card">
+      <div class="step-dots">${dots()}</div>
+      <div class="q-num">Frage ${cur+1} von ${T}</div>
+      <div class="q-text">${q.ico}&nbsp; ${q.text}</div>
+      <div class="options">
+        ${q.opts.map((o,i)=>`
+          <button class="option" id="o${i}" onclick="pick(${i})">
+            <span class="opt-icon">${o.ico}</span>
+            <span class="opt-label">${o.lbl}</span>
+            <span class="opt-check"></span>
+          </button>`).join('')}
+      </div>
+      <button class="next-btn" id="nb" onclick="adv()">
+        ${cur===T-1?'Ergebnis anzeigen →':'Weiter →'}
+      </button>
+    </div>`;
+  sel=null;
+}
+function pick(i){
+  document.querySelectorAll('.option').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('o'+i).classList.add('sel');
+  sel=i;
+  document.getElementById('nb').classList.add('on');
+}
+function adv(){
+  if(sel===null)return;
+  const o=Qs[cur].opts[sel];
+  if(cur===0&&o.tag)stufe=o.tag;
+  sc.r+=o.v.r;sc.w+=o.v.w;sc.o+=o.v.o;
+  cur++;render();
+}
+function showRes(){
+  const win = stufe==='US' ? 'o' : Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+  const R=RES[win];
+  const hint=SH[stufe][win];
+  const sm={US:"Unterstufe",MS:"Mittelstufe",OS:"Oberstufe"};
+  document.getElementById('area').innerHTML=`
+    <div class="result">
+      <div class="res-top">
+        <span class="res-label ${R.lbl}">${R.badge}</span>
+        <div class="res-emoji">${R.emoji}</div>
+        <div class="res-title">${R.title}</div>
+        <div class="res-sub">${R.sub}</div>
+        <span class="stufe-pill">🎒 ${sm[stufe]}</span>
+      </div>
+      <hr class="res-divider">
+      ${R.dets.map(d=>`
+        <div class="det-row">
+          <div class="det-ico-bg">${d.ico}</div>
+          <div class="det-body">
+            <strong>${d.label}</strong>
+            <span>${d.txt}</span>
+          </div>
+        </div>`).join('')}
+      <div class="warn-box">
+        ${R.warn}<br><br>
+        <strong>Hinweis für die ${sm[stufe]}:</strong> ${hint}
+      </div>
+      <p class="credit">Kunert · Schneider · Marx · Gymnasium Ottobrunn · MyScience 2025/26</p>
+      <button class="restart-btn" onclick="restart()">↩ Quiz neu starten</button>
+    </div>`;
+}
+function restart(){cur=0;sc={r:0,w:0,o:0};stufe="MS";sel=null;render();}
+render();
+</script>
+</body>
+</html>
